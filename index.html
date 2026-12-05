@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPS Position Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #222;
+            color: white;
+            padding: 20px;
+        }
+
+        .sensor {
+            background: #333;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 8px;
+        }
+
+        .value {
+            font-size: 20px;
+            color: #7ee7ff;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>GPS Position Test</h1>
+
+    <button id="startButton">位置情報取得開始</button>
+
+    <div class="sensor">
+        <h2>緯度</h2>
+        <div class="value" id="latitude">---</div>
+    </div>
+
+    <div class="sensor">
+        <h2>経度</h2>
+        <div class="value" id="longitude">---</div>
+    </div>
+
+    <div class="sensor">
+        <h2>位置精度</h2>
+        <div class="value" id="accuracy">---</div>
+    </div>
+
+    <div class="sensor">
+        <h2>移動速度</h2>
+        <div class="value" id="speed">---</div>
+    </div>
+
+    <div class="sensor">
+        <h2>移動方位</h2>
+        <div class="value" id="heading">---</div>
+    </div>
+
+    <div class="sensor">
+        <h2>取得状態</h2>
+        <div class="value" id="status">待機中</div>
+    </div>
+
+    <script>
+        const startButton = document.getElementById("startButton");
+
+        startButton.addEventListener("click", () => {
+
+            if (!navigator.geolocation) {
+                document.getElementById("status").textContent =
+                    "このブラウザは位置情報に対応していません。";
+                return;
+            }
+
+            document.getElementById("status").textContent =
+                "位置情報を取得しています...";
+
+            navigator.geolocation.watchPosition(
+                (position) => {
+
+                    const coords = position.coords;
+
+                    document.getElementById("latitude").textContent =
+                        coords.latitude.toFixed(7);
+
+                    document.getElementById("longitude").textContent =
+                        coords.longitude.toFixed(7);
+
+                    document.getElementById("accuracy").textContent =
+                        coords.accuracy.toFixed(1) + " m";
+
+                    document.getElementById("speed").textContent =
+                        coords.speed !== null
+                            ? (coords.speed * 3.6).toFixed(2) + " km/h"
+                            : "取得できません";
+
+                    document.getElementById("heading").textContent =
+                        coords.heading !== null
+                            ? coords.heading.toFixed(1) + "°"
+                            : "取得できません";
+
+                    document.getElementById("status").textContent =
+                        "取得中";
+                },
+
+                (error) => {
+
+                    let message = "";
+
+                    switch (error.code) {
+                        case error.PERMISSION_DENIED:
+                            message = "位置情報の利用が許可されていません。";
+                            break;
+
+                        case error.POSITION_UNAVAILABLE:
+                            message = "位置情報を取得できません。";
+                            break;
+
+                        case error.TIMEOUT:
+                            message = "位置情報の取得がタイムアウトしました。";
+                            break;
+
+                        default:
+                            message = "不明なエラーです。";
+                    }
+
+                    document.getElementById("status").textContent =
+                        message;
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 0,
+                    timeout: 15000
+                }
+            );
+
+            startButton.textContent = "位置情報取得中";
+            startButton.disabled = true;
+        });
+    </script>
+
+</body>
+</html>
